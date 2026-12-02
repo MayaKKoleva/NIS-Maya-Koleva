@@ -1,0 +1,14 @@
+ID,Изискване,Източник (сегмент, адрес),Цел (сегмент, адрес),Порт/протокол,Решение,Верига,R-ID,Проба
+# Една линия на поток. InsureTech Global:
+P01,1,burgas 10.171.0.0/24 (агентски терминали),dc 10.172.0.10 (backend),3000/tcp,разреши,forward,R-04,proba burgas 10.172.0.10 3000
+P02,1,burgas 10.171.0.0/24 (агентски терминали),dc 10.172.0.10 (backend),22/tcp,забрани,forward,R-10,proba burgas 10.172.0.10 22
+P03,2,hq 10.170.0.20 (admin),dc 10.172.0.0/24 (backend+db),22/tcp,разреши,forward,R-07,proba hq@10.170.0.20 10.172.0.10 22
+P04,2,burgas 10.171.0.0/24 (агентски терминали),dc 10.172.0.20 (db),5432/tcp,забрани,forward,R-05,proba burgas 10.172.0.20 5432
+P05,3,hq 10.170.0.10 (reverse-proxy),dc 10.172.0.10 (backend),3000/tcp,разреши,forward,R-12,proba hq@10.170.0.10 10.172.0.10 3000
+P06,3,inet (интернет),dc 10.172.0.10 (backend),3000/tcp,забрани,forward,R-04,proba inet 10.172.0.10 3000
+P07,4,inet (интернет),203.0.113.1 (публикуван адрес на gw),443/tcp,разреши (DNAT -> hq 10.170.0.10:443),prerouting+forward,R-03,proba inet 203.0.113.1 443
+P08,4,inet (интернет),dc 10.172.0.10 (backend),22/tcp,забрани,forward,R-07,proba inet 10.172.0.10 22
+P09,5,hq 10.170.0.20 (admin),dc 10.172.0.20 (db),22/tcp,разреши,forward,R-07,proba hq@10.170.0.20 10.172.0.20 22
+P10,5,hq 10.170.0.10 (reverse-proxy),dc 10.172.0.20 (db),5432/tcp,забрани,forward,R-05,proba hq@10.170.0.10 10.172.0.20 5432
+P11,-,всичко останало,всичко,всички,забрани (policy drop),forward,R-12,dosag burgas
+P12,-,MGMT (лаптоп на student),gw (enp0s3),22/tcp,разреши,input,-,ssh до gw

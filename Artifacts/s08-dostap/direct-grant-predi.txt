@@ -1,0 +1,8 @@
+ИЗДАДЕН ТОКЕН (първите 40 знака): eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwi...
+  iss                  http://127.0.0.1:8080/realms/insuretechglobal
+  azp                  h08-test
+  preferred_username   new.admin
+  realm_access         {'roles': ['default-roles-insuretechglobal', 'offline_access', 'uma_authorization', 'admins']}
+  iat                  1795169879
+  exp                  1795170179
+  валиден (секунди)     300

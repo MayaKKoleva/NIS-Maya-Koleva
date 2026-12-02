@@ -1,0 +1,13 @@
+[ {
+  "id" : "P5ToTOmLQveVJ2T1MXNv9FBt",
+  "username" : "leaver.test",
+  "userId" : "744c7081-f294-46b4-b4aa-1fbd8f916fe1",
+  "ipAddress" : "127.0.0.1",
+  "start" : 1795269259000,
+  "lastAccess" : 1795269261000,
+  "rememberMe" : false,
+  "clients" : {
+    "ba34c4ba-bc40-4fe2-b29d-8b22e5cae3d7" : "account-console"
+  },
+  "transientUser" : false
+} ]

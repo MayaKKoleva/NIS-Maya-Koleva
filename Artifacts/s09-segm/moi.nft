@@ -1,0 +1,60 @@
+#!/usr/sbin/nft -f
+# МИС, Час 9. Защитна стена на gw за INSURETECH
+# Генерирано от postroi-segmenti.sh skelet на 2026-12-02. Попълни местата, отбелязани с >>>.
+# Ред на работа: матрица на потоците -> правило с коментар "изискване N" -> proba разрешено и забранено -> zhurnal.
+# Прилагане: ./postroi-segmenti.sh probvai moi.nft   (връща старото след 60 s без потвърждение)
+
+flush ruleset
+
+define MGMT = "enp0s3"      # интерфейсът, през който управляваш gw (ssh от лаптопа)
+define IF_HQ         = "v-hq"
+define IF_BURGAS     = "v-burgas"
+define IF_DC         = "v-dc"
+define IF_INET       = "v-inet"
+define NET_HQ        = 10.170.0.0/24
+define NET_BURGAS    = 10.171.0.0/24
+define NET_DC        = 10.172.0.0/24
+define NET_INET      = 203.0.113.0/24
+define IP_ADMIN = 10.170.0.20
+define IP_PROXY = 10.170.0.10
+
+table inet firma {
+    chain input {
+        # трафик КЪМ самия gw
+        type filter hook input priority filter; policy drop;
+        ct state established,related accept
+        ct state invalid drop
+        iifname "lo" accept
+        iifname $MGMT tcp dport 22 accept comment "управление на gw"
+        # >>> услуги на самия gw от сценария (например NTP на адреса на gw)
+        counter log prefix "[INSURETECH-IN-DROP] "
+    }
+
+    chain forward {
+        # трафик ПРЕЗ gw, между сегментите: тук е сегментацията
+        type filter hook forward priority filter; policy drop;
+        ct state established,related accept
+        ct state invalid drop
+        iifname $IF_BURGAS ip daddr 10.172.0.10 tcp dport 3000 accept comment "изискване 1: агенти -> backend app"
+        iifname $IF_HQ ip saddr $IP_ADMIN ip daddr $NET_DC tcp dport 22 accept comment "изискване 2: HQ admin SSH -> DC (ACC-04)"
+        iifname $IF_HQ ip saddr $IP_PROXY ip daddr 10.172.0.10 tcp dport 3000 accept comment "изискване 3: reverse-proxy -> backend app"
+        iifname $IF_INET ip daddr $IP_PROXY tcp dport 443 accept comment "изискване 4: inet -> reverse-proxy https"
+	counter log prefix "[INSURETECH-DROP] "
+    }
+
+    chain output {
+        type filter hook output priority filter; policy accept;
+    }
+}
+
+table ip nat {
+    chain prerouting {
+        type nat hook prerouting priority dstnat; policy accept;
+	iifname $IF_INET tcp dport 443 dnat to 10.170.0.10:443 comment "изискване 4: публикуване на reverse-proxy"
+    }
+    chain postrouting {
+        type nat hook postrouting priority srcnat; policy accept;
+        # >>> masquerade, ако сценарият дава интернет на някой сегмент
+        # пример: oifname $IF_INET ip saddr $NET_HQ masquerade
+    }
+}
